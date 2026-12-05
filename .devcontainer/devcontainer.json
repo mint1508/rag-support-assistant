@@ -1,0 +1,10 @@
+{
+  "name": "rag-support-assistant",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "pip install --quiet uv && uv sync",
+  "postAttachCommand": "make run",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "Assistant", "onAutoForward": "openBrowser" }
+  }
+}

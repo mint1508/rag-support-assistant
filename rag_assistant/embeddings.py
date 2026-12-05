@@ -1,0 +1,97 @@
+import hashlib
+import re
+from typing import Protocol
+
+import httpx
+import numpy as np
+
+from .config import Settings
+
+
+class Embedder(Protocol):
+    name: str
+    default_min_score: float
+
+    def embed(self, texts: list[str]) -> np.ndarray:
+        """Return an (n, dim) float32 array of L2-normalized vectors."""
+        ...
+
+
+def _normalize(vectors: np.ndarray) -> np.ndarray:
+    norms = np.linalg.norm(vectors, axis=1, keepdims=True)
+    norms[norms == 0] = 1.0
+    return (vectors / norms).astype(np.float32)
+
+
+class OpenAIEmbedder:
+    def __init__(self, base_url: str, api_key: str, model: str, batch_size: int = 64,
+                 client: httpx.Client | None = None):
+        self.name = f"openai:{model}"
+        self.default_min_score = 0.25
+        self._model = model
+        self._batch_size = batch_size
+        headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+        self._client = client or httpx.Client(base_url=base_url, headers=headers, timeout=60)
+
+    def embed(self, texts: list[str]) -> np.ndarray:
+        out: list[list[float]] = []
+        for i in range(0, len(texts), self._batch_size):
+            batch = texts[i : i + self._batch_size]
+            resp = self._client.post("/embeddings", json={"model": self._model, "input": batch})
+            resp.raise_for_status()
+            data = sorted(resp.json()["data"], key=lambda d: d["index"])
+            out.extend(d["embedding"] for d in data)
+        return _normalize(np.array(out, dtype=np.float32))
+
+
+STOPWORDS = frozenset(
+    "a an and any are as at be by can do does for from has have how i if in into is it its "
+    "many much my of on or our per so than that the their them then there this to was we "
+    "were what when where which who will with you your about".split()
+)
+
+
+def keywords(text: str) -> list[str]:
+    """Lowercase word tokens without stopwords, with a crude plural strip (days -> day)."""
+    out = []
+    for word in re.findall(r"\w+", text.lower()):
+        if word in STOPWORDS:
+            continue
+        if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
+            word = word[:-1]
+        out.append(word)
+    return out
+
+
+class HashEmbedder:
+    """Bag-of-words hashing trick. No semantics, but deterministic and offline.
+
+    Good enough to run the whole pipeline locally and in CI without an API key.
+    """
+
+    def __init__(self, dim: int = 512):
+        self.name = f"hash:{dim}"
+        # Keyword overlap gives much lower cosines than semantic embeddings.
+        self.default_min_score = 0.1
+        self._dim = dim
+
+    def embed(self, texts: list[str]) -> np.ndarray:
+        vectors = np.zeros((len(texts), self._dim), dtype=np.float32)
+        for row, text in enumerate(texts):
+            for token in keywords(text):
+                h = int(hashlib.md5(token.encode()).hexdigest(), 16)
+                vectors[row, h % self._dim] += 1.0
+        return _normalize(vectors)
+
+
+def build_embedder(settings: Settings) -> Embedder:
+    backend = settings.embedding_backend
+    if backend == "auto":
+        backend = "openai" if settings.embedding_api_key else "hash"
+    if backend == "hash":
+        return HashEmbedder()
+    if backend == "openai":
+        return OpenAIEmbedder(
+            settings.embedding_base_url, settings.embedding_api_key, settings.embedding_model
+        )
+    raise ValueError(f"unknown embedding backend: {backend}")
