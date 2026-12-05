@@ -12,6 +12,8 @@ from .context import DOCS_HEADER
 from .embeddings import keywords
 
 NOTICE = "Offline demo mode (no LLM configured). Most relevant passages:"
+SUMMARY_PREFIX = "Earlier the user asked: "
+SUMMARY_MAX_CHARS = 600
 
 _SOURCE_LINE = re.compile(r"(?m)^\[([^\]\n]+)\]\n")
 
@@ -53,7 +55,13 @@ class ExtractiveLLM:
         return NOTICE + "\n" + "\n".join(lines)
 
     @staticmethod
-    def _summarize(transcript: str) -> str:
-        asked = [line.removeprefix("user: ") for line in transcript.splitlines()
-                 if line.startswith("user: ")]
-        return "Earlier the user asked: " + "; ".join(asked)[:600]
+    def _summarize(prompt: str) -> str:
+        # prompt is "Current summary:\n...\n\nNew messages:\nuser: ...\nassistant: ..."
+        current, _, new = prompt.partition("\n\nNew messages:\n")
+        asked = [q for q in current.partition(SUMMARY_PREFIX)[2].split("; ") if q]
+        asked += [line.removeprefix("user: ") for line in new.splitlines()
+                  if line.startswith("user: ")]
+        # Keep the newest questions: drop from the oldest end once it gets too long.
+        while len(asked) > 1 and len("; ".join(asked)) > SUMMARY_MAX_CHARS:
+            asked.pop(0)
+        return SUMMARY_PREFIX + "; ".join(asked)[:SUMMARY_MAX_CHARS]
