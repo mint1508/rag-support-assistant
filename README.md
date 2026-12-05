@@ -10,6 +10,8 @@ citations: FastAPI, FAISS, SQLite/Postgres, and any OpenAI-compatible model, hos
 > implementation of the same ideas. No client code or data. The sample documents describe a
 > fictional company. Built with AI-assisted development; the design decisions are mine.
 
+![A question and a follow-up answered with cited passages, in offline demo mode](docs/demo.gif)
+
 **Try it, no API key:** `make run` (needs [uv](https://docs.astral.sh/uv/)) and open http://localhost:8000,
 or `docker compose up`, or the Codespaces button. Without a key it runs in offline demo mode.
 
