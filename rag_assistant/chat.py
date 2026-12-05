@@ -16,6 +16,27 @@ SUMMARY_PROMPT = (
 )
 
 
+def followup_query(previous: str, question: str) -> str:
+    return f"{previous}\n{question}"
+
+
+def retrieve(retriever: Retriever, question: str, previous: str | None, k: int,
+             min_score: float | None) -> list[Chunk]:
+    """Chunks for one turn. Kept free of the LLM and DB so the eval can run it directly."""
+    results = {(c.source, c.text): c for c in retriever.search(question, k, min_score)}
+
+    # Follow-ups like "and for contractors?" retrieve badly on their own, so also search
+    # with the previous user question attached. Searching both (instead of only the
+    # combined query) keeps topic switches from being dragged back to the old topic.
+    if previous:
+        for c in retriever.search(followup_query(previous, question), k, min_score):
+            key = (c.source, c.text)
+            if key not in results or c.score > results[key].score:
+                results[key] = c
+
+    return sorted(results.values(), key=lambda c: c.score, reverse=True)[:k]
+
+
 class ChatService:
     def __init__(self, llm: LLM, retriever: Retriever, settings: Settings):
         self._llm = llm
@@ -53,20 +74,9 @@ class ChatService:
         return assistant
 
     def _retrieve(self, question: str, recent: list[Message]) -> list[Chunk]:
-        k, min_score = self._settings.top_k, self._settings.min_score
-        results = {(c.source, c.text): c for c in self._retriever.search(question, k, min_score)}
-
-        # Follow-ups like "and for contractors?" retrieve badly on their own, so also search
-        # with the previous user question attached. Searching both (instead of only the
-        # combined query) keeps topic switches from being dragged back to the old topic.
         last_user = next((m.content for m in reversed(recent) if m.role == "user"), None)
-        if last_user:
-            for c in self._retriever.search(f"{last_user}\n{question}", k, min_score):
-                key = (c.source, c.text)
-                if key not in results or c.score > results[key].score:
-                    results[key] = c
-
-        return sorted(results.values(), key=lambda c: c.score, reverse=True)[:k]
+        return retrieve(self._retriever, question, last_user,
+                        self._settings.top_k, self._settings.min_score)
 
     def _maybe_summarize(self, db: Session, conversation: Conversation) -> None:
         pending = [m for m in conversation.messages if m.id > conversation.summarized_upto]

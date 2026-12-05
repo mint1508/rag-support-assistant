@@ -1,4 +1,4 @@
-.PHONY: run test lint
+.PHONY: run test lint eval
 
 # Localhost only by default: with a real key in .env, anyone on the network could spend it.
 # `make run HOST=0.0.0.0` to expose it (the devcontainer does, for port forwarding).
@@ -15,3 +15,8 @@ test:
 
 lint:
 	uv run ruff check .
+
+# Retrieval metrics over eval/questions.jsonl; tables go to stdout and eval/results.md.
+EMBEDDERS ?= hash
+eval:
+	uv run python -m rag_assistant.evaluation $(EMBEDDERS) --report eval/results.md
