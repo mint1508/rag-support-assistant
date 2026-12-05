@@ -23,7 +23,7 @@
   form { display: flex; gap: 8px; }
   input { flex: 1; font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
   form button { font: inherit; padding: 10px 16px; border: none; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
-  form button:disabled { opacity: .5; }
+  button:disabled { opacity: .5; cursor: default; }
   a { color: var(--accent); }
 </style>
 </head>
@@ -45,8 +45,8 @@
 const log = document.getElementById("log");
 const form = document.getElementById("form");
 const input = document.getElementById("q");
-const send = document.getElementById("send");
 let conversationId = null;
+let busy = false;
 
 const examples = [
   "How many days of annual leave can I carry over?",
@@ -75,26 +75,40 @@ function addMessage(role, text, sources) {
   log.scrollTop = log.scrollHeight;
 }
 
+async function post(url, payload) {
+  const r = await fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload ?? {}),
+  });
+  // Proxies and crashes can answer with plain text or HTML, not JSON.
+  const body = await r.json().catch(() => null);
+  if (!r.ok) {
+    const detail = typeof body?.detail === "string" ? body.detail : `${r.status} ${r.statusText}`;
+    throw new Error(detail);
+  }
+  return body;
+}
+
+function setBusy(value) {
+  busy = value;
+  for (const b of document.querySelectorAll("button")) b.disabled = value;
+}
+
+// One question at a time: overlapping requests would create two conversations
+// and could show replies out of order.
 async function ask(question) {
-  send.disabled = true;
+  if (busy) return;
+  setBusy(true);
   addMessage("user", question);
   try {
-    if (!conversationId) {
-      const r = await fetch("/conversations", { method: "POST" });
-      conversationId = (await r.json()).id;
-    }
-    const r = await fetch(`/conversations/${conversationId}/messages`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ content: question }),
-    });
-    const body = await r.json();
-    if (!r.ok) throw new Error(body.detail || r.statusText);
+    conversationId ??= (await post("/conversations")).id;
+    const body = await post(`/conversations/${conversationId}/messages`, { content: question });
     addMessage("assistant", body.content, body.sources);
   } catch (e) {
     addMessage("assistant", "Error: " + e.message);
   } finally {
-    send.disabled = false;
+    setBusy(false);
     input.focus();
   }
 }
@@ -102,7 +116,7 @@ async function ask(question) {
 form.onsubmit = (e) => {
   e.preventDefault();
   const q = input.value.trim();
-  if (!q) return;
+  if (!q || busy) return;
   input.value = "";
   ask(q);
 };
