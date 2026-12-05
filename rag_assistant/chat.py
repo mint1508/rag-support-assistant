@@ -27,7 +27,7 @@ def retrieve(retriever: Retriever, question: str, previous: str | None, k: int,
 
     # Follow-ups like "and for contractors?" retrieve badly on their own, so also search
     # with the previous user question attached. Searching both (instead of only the
-    # combined query) keeps topic switches from being dragged back to the old topic.
+    # combined query) ranks the new topic higher when the user switches topic.
     if previous:
         for c in retriever.search(followup_query(previous, question), k, min_score):
             key = (c.source, c.text)

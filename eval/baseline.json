@@ -1,0 +1,7 @@
+{
+  "note": "CI fails if the hash embedder at default settings drops below hit/mrr minus tolerance (0.03 is about one question). Update from `make eval` when a change is meant to move retrieval.",
+  "embedder": "hash:512",
+  "hit": 0.84,
+  "mrr": 0.696,
+  "tolerance": 0.03
+}

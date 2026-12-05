@@ -29,7 +29,9 @@ class Settings(BaseSettings):
     embedding_model: str = "text-embedding-3-small"
     fastembed_model: str = "BAAI/bge-small-en-v1.5"
 
-    chunk_size: int = 500
+    # From `make eval`: 300 retrieved better than 500 with the semantic embedder and about the
+    # same with hash, in ~60% of the prompt tokens. Overlap made no difference at this size.
+    chunk_size: int = 300
     chunk_overlap: int = 80
     top_k: int = 4
     # Cosine scores aren't comparable across embedders, so by default each embedder

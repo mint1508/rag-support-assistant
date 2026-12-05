@@ -16,6 +16,8 @@ jobs:
       - run: uv sync --frozen
       - run: uv run ruff check .
       - run: uv run pytest -q
+      - name: Retrieval eval (hash embedder, no downloads) against the checked-in baseline
+        run: uv run python -m rag_assistant.evaluation hash --check eval/baseline.json
 
   test-postgres:
     runs-on: ubuntu-latest

@@ -29,7 +29,7 @@ from .context import estimate_tokens
 from .embeddings import Embedder, build_embedder
 from .index import Chunk, Retriever, build_index, load_documents
 
-CHUNK_SIZES = (250, 500, 800, 1200)
+CHUNK_SIZES = (200, 300, 500, 800)
 MIN_SCORE_STEP = 0.05
 SUBSETS = {"single": "single-turn", "followup": "follow-up", "switch": "topic switch"}
 STRATEGIES = {
