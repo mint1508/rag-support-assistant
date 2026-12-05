@@ -40,3 +40,19 @@ jobs:
           python-version: "3.12"
       - run: uv sync --frozen --extra postgres
       - run: uv run --extra postgres pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build
+      - name: Ask a question through the container
+        run: |
+          timeout 90 sh -c 'until curl -sf localhost:8000/health; do sleep 2; done'
+          CID=$(curl -sf -X POST localhost:8000/conversations | jq -r .id)
+          curl -sf "localhost:8000/conversations/$CID/messages" \
+            -H 'content-type: application/json' \
+            -d '{"content": "How many days of annual leave can I carry over?"}' | tee reply.json
+          jq -e '.sources | length > 0' reply.json
+      - if: failure()
+        run: docker compose logs

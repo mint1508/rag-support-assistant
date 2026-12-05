@@ -3,7 +3,8 @@ FROM python:3.12-slim
 COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /usr/local/bin/uv
 WORKDIR /app
 
-COPY pyproject.toml uv.lock ./
+# hatchling reads README.md (the project's `readme`) when uv builds the project.
+COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 COPY rag_assistant ./rag_assistant

@@ -18,6 +18,7 @@ No API key needed. Pick one:
 - **Browser only:** click *Open in GitHub Codespaces* above. The app starts and opens in a tab.
 - **Docker:** `docker compose up`, then open http://localhost:8000
 - **Python:** with [uv](https://docs.astral.sh/uv/) installed, `make run`, then open http://localhost:8000
+  (it listens on localhost only; `make run HOST=0.0.0.0` to expose it)
 
 Without a key it runs in **offline demo mode**: retrieval, citations, conversation history and
 summarization are all real, but instead of a language model the answer quotes the most relevant
@@ -63,7 +64,8 @@ curl -s localhost:8000/conversations/$CID/messages \
   -d '{"content": "How much annual leave can I carry over?"}' | jq
 ```
 
-Docker: `docker build -t rag-assistant . && docker run --env-file .env -p 8000:8000 rag-assistant`
+Docker: `docker build -t rag-assistant . && docker run --env-file .env -p 127.0.0.1:8000:8000 rag-assistant`.
+CI builds the image with `docker compose` and asks it a question on every push.
 
 Without any API key at all, run a local model through `llama-server` (the llama.cpp block in
 `.env.example`); embeddings then fall back to the offline keyword embedder. I mostly tried
