@@ -1,0 +1,60 @@
+{"id": "leave-carryover", "type": "single", "question": "If I don't use all my holiday this year, how much of it can I keep for next year?", "expected": ["leave-policy.md"], "fact": "5 unused days"}
+{"id": "sick-note", "type": "single", "question": "When do I have to bring a doctor's note for being off sick?", "expected": ["leave-policy.md"], "fact": "medical certificate"}
+{"id": "maternity", "type": "single", "question": "How long is maternity leave?", "expected": ["leave-policy.md"], "fact": "26 weeks"}
+{"id": "laptop-remote-start", "type": "single", "question": "I'm starting remotely next month, when will my laptop arrive?", "expected": ["onboarding.md"], "fact": "3 working days before the start date"}
+{"id": "damage-deadline", "type": "single", "question": "How long does a customer have to tell us an item arrived broken?", "expected": ["returns-and-claims.md"], "fact": "within 7 days of delivery"}
+{"id": "cash-claim", "type": "single", "question": "Will we pay out a claim for banknotes that went missing from a parcel?", "expected": ["returns-and-claims.md"], "fact": "cash"}
+{"id": "express-cutoff", "type": "single", "question": "What time does a parcel need to be collected by to arrive the next day?", "expected": ["shipping-sla.md"], "fact": "before 14:00"}
+{"id": "saturday-delivery", "type": "single", "question": "Can a package be delivered on a Saturday?", "expected": ["shipping-sla.md"], "fact": "Weekend delivery"}
+{"id": "late-compensation", "type": "single", "question": "What does a customer get back when their delivery is late?", "expected": ["shipping-sla.md"], "fact": "20% shipping refund"}
+{"id": "contractor-timesheet", "type": "single", "question": "What's the deadline for contractors to send in their hours?", "expected": ["contractor-guidelines.md"], "fact": "every Friday by 17:00"}
+{"id": "pension", "type": "single", "question": "Does the company top up my retirement savings?", "expected": ["benefits.md"], "fact": "5% of base salary"}
+{"id": "wellness", "type": "single", "question": "Can I get my yoga classes paid for?", "expected": ["benefits.md"], "fact": "400 USD per calendar year"}
+{"id": "receipts", "type": "single", "question": "Do I need to keep receipts for small purchases on a work trip?", "expected": ["expenses-and-travel.md"], "fact": "above 25 USD"}
+{"id": "flight-class", "type": "single", "question": "Can I book business class for a 9-hour flight?", "expected": ["expenses-and-travel.md"], "fact": "premium economy"}
+{"id": "wfh-days", "type": "single", "question": "How many days a week am I allowed to work from home?", "expected": ["remote-work.md"], "fact": "3 days a week"}
+{"id": "work-abroad", "type": "single", "question": "Can I work from my parents' place in Spain for a month?", "expected": ["remote-work.md"], "fact": "20 working days per calendar year"}
+{"id": "bank-holiday-worked", "type": "single", "question": "I had to work on a bank holiday, do I get a day back?", "expected": ["working-hours.md"], "fact": "replacement day off"}
+{"id": "leave-payout", "type": "single", "question": "What happens to the vacation days I haven't used when I leave the company?", "expected": ["offboarding.md"], "fact": "paid out with the final salary"}
+{"id": "lost-laptop", "type": "single", "question": "I left my work laptop on the train, what should I do?", "expected": ["it-security.md"], "fact": "within 24 hours"}
+{"id": "pip-length", "type": "single", "question": "How long does a performance improvement plan last?", "expected": ["performance-reviews.md"], "fact": "90 days"}
+{"id": "customs-docs", "type": "single", "question": "What paperwork does a parcel going to Canada need?", "expected": ["international-shipping.md"], "fact": "commercial invoice"}
+{"id": "import-duties", "type": "single", "question": "Who pays import tax on an international delivery?", "expected": ["international-shipping.md"], "fact": "recipient pays import duties"}
+{"id": "battery-in-device", "type": "single", "question": "Can I send a laptop with the battery still inside?", "expected": ["packaging-guidelines.md"], "fact": "installed in the device"}
+{"id": "pickup-cutoff", "type": "single", "question": "What time do I need to book by to get a parcel picked up today?", "expected": ["pickup-and-delivery.md"], "fact": "before 12:00"}
+{"id": "return-window", "type": "single", "question": "How long does someone have to send a parcel back?", "expected": ["customer-returns.md"], "fact": "within 30 days"}
+{"id": "late-invoice", "type": "single", "question": "What happens if a business customer pays their bill late?", "expected": ["billing-and-invoices.md"], "fact": "1.5% interest per month"}
+{"id": "dental-and-probation", "type": "single", "question": "When does dental cover kick in, and how long is probation anyway?", "expected": ["benefits.md", "onboarding.md"], "fact": "Dental cover starts once probation is over"}
+{"id": "trip-abroad-allowance-and-stay", "type": "single", "question": "I'm going on a work trip abroad: what's the meal allowance, and can I stay on a few weeks to work remotely from there?", "expected": ["expenses-and-travel.md", "remote-work.md"], "fact": "70 USD per day"}
+{"id": "unpadded-damage-claim", "type": "single", "question": "A parcel arrived broken because it had no padding inside. Can we refuse the claim, and how long did the customer have to report it?", "expected": ["packaging-guidelines.md", "returns-and-claims.md"], "fact": "declined"}
+{"id": "fu-parental-other", "type": "followup", "previous": "How long is paid parental leave for the birth parent?", "question": "And for the other parent?", "expected": ["leave-policy.md"], "fact": "Other parents receive 4 weeks"}
+{"id": "fu-sick-note", "type": "followup", "previous": "How many paid sick days do we get a year?", "question": "Do I need a doctor's note?", "expected": ["leave-policy.md"], "fact": "medical certificate"}
+{"id": "fu-stipend-contractors", "type": "followup", "previous": "How much is the home office stipend?", "question": "Do contractors get it as well?", "expected": ["contractor-guidelines.md"], "fact": "Contractors are not eligible"}
+{"id": "fu-per-diem-abroad", "type": "followup", "previous": "What's the meal allowance on a domestic business trip?", "question": "And abroad?", "expected": ["expenses-and-travel.md"], "fact": "70 USD per day"}
+{"id": "fu-delivery-international", "type": "followup", "previous": "How long does standard delivery take within the country?", "question": "And to other countries?", "expected": ["shipping-sla.md"], "fact": "10–15 business days"}
+{"id": "fu-lost-abroad", "type": "followup", "previous": "When is a domestic parcel considered lost?", "question": "What if it was sent abroad?", "expected": ["returns-and-claims.md"], "fact": "20 business days"}
+{"id": "fu-bigger-claim", "type": "followup", "previous": "Can a support agent approve a 150 USD damage claim?", "question": "What about a bigger one?", "expected": ["returns-and-claims.md"], "fact": "claims team"}
+{"id": "fu-holiday-in-probation", "type": "followup", "previous": "How long is the probation period?", "question": "Can I take holiday during it?", "expected": ["onboarding.md"], "fact": "only be taken after it ends"}
+{"id": "fu-notice-probation", "type": "followup", "previous": "How much notice do I need to give when I resign?", "question": "Is it different if I'm still on probation?", "expected": ["offboarding.md"], "fact": "1 week on either side"}
+{"id": "fu-overtime-holidays", "type": "followup", "previous": "What's the overtime rate on weekdays?", "question": "And on public holidays?", "expected": ["working-hours.md"], "fact": "2x on Sundays and public holidays"}
+{"id": "fu-pickup-not-ready", "type": "followup", "previous": "How do I book a pickup?", "question": "What if the parcel isn't ready when the driver turns up?", "expected": ["pickup-and-delivery.md"], "fact": "rebooking is free once"}
+{"id": "fu-depot-hold", "type": "followup", "previous": "How many delivery attempts do you make?", "question": "And then how long do you keep it?", "expected": ["pickup-and-delivery.md"], "fact": "7 calendar days"}
+{"id": "fu-promotion-date", "type": "followup", "previous": "When are performance reviews held?", "question": "And when do promotions kick in?", "expected": ["performance-reviews.md"], "fact": "1 February"}
+{"id": "sw-express-to-damage", "type": "switch", "previous": "When is an express shipment refunded in full?", "question": "Who approves a damage claim over 200 USD?", "expected": ["returns-and-claims.md"], "fact": "claims team"}
+{"id": "sw-carryover-to-weekend", "type": "switch", "previous": "How many days of annual leave can I carry over into next year?", "question": "Can parcels be delivered at the weekend?", "expected": ["shipping-sla.md"], "fact": "Weekend delivery"}
+{"id": "sw-economy-to-notice", "type": "switch", "previous": "How long does economy shipping to another country take?", "question": "How much notice do I need to give if I resign?", "expected": ["offboarding.md"], "fact": "4 weeks' notice"}
+{"id": "sw-customs-to-per-diem", "type": "switch", "previous": "What paperwork does a parcel to Japan need?", "question": "What's the meal allowance on a domestic business trip?", "expected": ["expenses-and-travel.md"], "fact": "45 USD per day"}
+{"id": "sw-lost-phone-to-lost-parcel", "type": "switch", "previous": "I lost my work phone, who do I tell?", "question": "When is a customer's parcel considered lost?", "expected": ["returns-and-claims.md"], "fact": "7 business days"}
+{"id": "sw-sick-to-damage-report", "type": "switch", "previous": "How many sick days do I get?", "question": "How long does a customer have to report a damaged parcel?", "expected": ["returns-and-claims.md"], "fact": "within 7 days of delivery"}
+{"id": "sw-overtime-to-timesheets", "type": "switch", "previous": "What's the overtime rate on Sundays?", "question": "When are contractor timesheets due?", "expected": ["contractor-guidelines.md"], "fact": "every Friday by 17:00"}
+{"id": "sw-abroad-to-duties", "type": "switch", "previous": "Can I work from abroad for a few weeks?", "question": "Who pays the import duties on a parcel sent overseas?", "expected": ["international-shipping.md"], "fact": "recipient pays import duties"}
+{"id": "na-bereavement", "type": "unanswerable", "question": "How many days of bereavement leave do I get?", "expected": []}
+{"id": "na-company-car", "type": "unanswerable", "question": "Is there a company car scheme?", "expected": []}
+{"id": "na-dress-code", "type": "unanswerable", "question": "What's the dress code at the office?", "expected": []}
+{"id": "na-dog", "type": "unanswerable", "question": "Can I bring my dog to work?", "expected": []}
+{"id": "na-wifi-password", "type": "unanswerable", "question": "What's the Wi-Fi password for guests?", "expected": []}
+{"id": "na-ceo", "type": "unanswerable", "question": "Who is the CEO of Northwind Freight?", "expected": []}
+{"id": "na-sea-freight", "type": "unanswerable", "question": "How much does it cost to send a pallet by sea freight?", "expected": []}
+{"id": "na-referral-bonus", "type": "unanswerable", "question": "Is there a referral bonus for recommending a friend?", "expected": []}
+{"id": "na-depot-parking", "type": "unanswerable", "question": "How do I get a parking space at the depot?", "expected": []}
+{"id": "na-insure-parcel", "type": "unanswerable", "question": "Can I insure a parcel for more than its declared value?", "expected": []}
