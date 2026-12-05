@@ -20,12 +20,14 @@ class Settings(BaseSettings):
     llm_timeout_s: float = 60.0
     llm_max_retries: int = 3
 
-    # "openai" (any OpenAI-compatible /embeddings endpoint), "hash" (offline, for dev/tests),
+    # "openai" (any OpenAI-compatible /embeddings endpoint), "fastembed" (local ONNX model,
+    # needs `uv sync --extra local`), "hash" (offline keyword hashing, for dev/tests),
     # or "auto": openai if an embedding key is set, otherwise hash.
     embedding_backend: str = "auto"
     embedding_base_url: str = "https://api.openai.com/v1"
     embedding_api_key: str = ""
     embedding_model: str = "text-embedding-3-small"
+    fastembed_model: str = "BAAI/bge-small-en-v1.5"
 
     chunk_size: int = 500
     chunk_overlap: int = 80

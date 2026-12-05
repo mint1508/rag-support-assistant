@@ -53,6 +53,27 @@ def _vectors(body: dict) -> list[list[float]]:
     return [d["embedding"] for d in sorted(body["data"], key=lambda d: d["index"])]
 
 
+class FastEmbedEmbedder:
+    """Local ONNX model via fastembed (`uv sync --extra local`): semantic, CPU-only, no key.
+
+    The model (~65 MB for bge-small) is downloaded on first use, to FASTEMBED_CACHE_PATH if set.
+    """
+
+    def __init__(self, model: str):
+        try:
+            from fastembed import TextEmbedding
+        except ImportError as e:
+            raise ImportError("fastembed is not installed; run `uv sync --extra local`") from e
+        self.name = f"fastembed:{model}"
+        # bge-small scores even unrelated text around 0.5. 0.6 is the highest cut-off that
+        # keeps every answerable eval question (`make eval`).
+        self.default_min_score = 0.6
+        self._model = TextEmbedding(model)
+
+    def embed(self, texts: list[str]) -> np.ndarray:
+        return _normalize(np.array(list(self._model.embed(texts)), dtype=np.float32))
+
+
 STOPWORDS = frozenset(
     "a an and any are as at be by can do does for from has have how i if in into is it its "
     "many much my of on or our per so than that the their them then there this to was we "
@@ -103,4 +124,6 @@ def build_embedder(settings: Settings) -> Embedder:
         return OpenAIEmbedder(
             settings.embedding_base_url, settings.embedding_api_key, settings.embedding_model
         )
+    if backend == "fastembed":
+        return FastEmbedEmbedder(settings.fastembed_model)
     raise ValueError(f"unknown embedding backend: {backend}")

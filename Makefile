@@ -17,6 +17,7 @@ lint:
 	uv run ruff check .
 
 # Retrieval metrics over eval/questions.jsonl; tables go to stdout and eval/results.md.
-EMBEDDERS ?= hash
+# fastembed downloads a ~65 MB model on first run. Add `openai` with RAG_EMBEDDING_API_KEY set.
+EMBEDDERS ?= hash fastembed
 eval:
-	uv run python -m rag_assistant.evaluation $(EMBEDDERS) --report eval/results.md
+	uv run --extra local python -m rag_assistant.evaluation $(EMBEDDERS) --report eval/results.md
