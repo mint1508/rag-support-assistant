@@ -1,0 +1,7 @@
+.venv
+data
+eval
+tests
+.github
+.devcontainer
+docs

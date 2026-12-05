@@ -12,7 +12,10 @@ citations: FastAPI, FAISS, SQLite/Postgres, and any OpenAI-compatible model, hos
 
 ![A question and a follow-up answered with cited passages, in offline demo mode](docs/demo.gif)
 
-**Try it, no API key:** `make run` (needs [uv](https://docs.astral.sh/uv/)) and open http://localhost:8000,
+**Live demo:** https://rag-support-assistant.vercel.app (offline mode on Vercel via [`index.py`](index.py);
+conversations live in the function's `/tmp` and reset when it scales down).
+
+**Run it, no API key:** `make run` (needs [uv](https://docs.astral.sh/uv/)) and open http://localhost:8000,
 or `docker compose up`, or the Codespaces button. Without a key it runs in offline demo mode.
 
 ```
