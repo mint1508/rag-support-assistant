@@ -15,6 +15,9 @@ dependencies = [
     "langchain-text-splitters>=0.3",
 ]
 
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2"]
+
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.6"]
 

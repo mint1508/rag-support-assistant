@@ -120,3 +120,14 @@ def test_topic_switch_still_retrieves_new_topic(client):
                        json={"content": "Who approves a damage claim over 200 USD?"})
 
     assert resp.json()["sources"][0]["source"] == "returns-and-claims.md"
+
+
+def test_timestamps_are_utc_on_create_and_on_read(client):
+    created = client.post("/conversations").json()
+    sent = client.post(f"/conversations/{created['id']}/messages",
+                       json={"content": "hi"}).json()
+    convo = client.get(f"/conversations/{created['id']}").json()
+
+    assert created["created_at"].endswith("Z")
+    assert convo["created_at"] == created["created_at"]
+    assert convo["messages"][1]["created_at"] == sent["created_at"]

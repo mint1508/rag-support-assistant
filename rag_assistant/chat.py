@@ -25,6 +25,9 @@ class ChatService:
     def reply(self, db: Session, conversation: Conversation, question: str) -> Message:
         recent = [m for m in conversation.messages if m.id > conversation.summarized_upto]
         history = [{"role": m.role, "content": m.content} for m in recent]
+        # End the read transaction so the pooled connection isn't held through the model call;
+        # loaded objects stay usable (expire_on_commit=False) and the write opens a new one.
+        db.commit()
 
         chunks = self._retrieve(question, recent)
         messages, used_chunks = build_messages(

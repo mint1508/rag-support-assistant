@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import pytest
@@ -42,7 +43,8 @@ def retriever(tmp_path, embedder):
 def settings(tmp_path):
     return Settings(
         _env_file=None,
-        database_url=f"sqlite:///{tmp_path / 'test.db'}",
+        # CI also runs the suite against Postgres via TEST_DATABASE_URL.
+        database_url=os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{tmp_path / 'test.db'}",
         index_dir=tmp_path / "index",
         embedding_backend="hash",
         min_score=0.0,

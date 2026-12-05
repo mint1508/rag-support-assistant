@@ -69,7 +69,11 @@ Without any API key at all, run a local model through `llama-server` (the llama.
 `.env.example`); embeddings then fall back to the offline keyword embedder. I mostly tried
 Phi-4-mini (Q4_K_M) this way. It works but citations are less reliable than with hosted models.
 
-Tests run fully offline: `uv run pytest`
+Conversations go to SQLite by default. For Postgres, install the driver with
+`uv sync --extra postgres` and set `RAG_DATABASE_URL=postgresql+psycopg://user:pass@host/db`.
+
+Tests run fully offline: `uv run pytest`. CI runs them against SQLite and against a Postgres
+container (`TEST_DATABASE_URL=postgresql+psycopg://... uv run --extra postgres pytest`).
 
 ## API
 
@@ -91,6 +95,11 @@ speak `/chat/completions`, so there's a single client and switching is configura
 and embeddings clients share one retry policy (`upstream.py`): 429/5xx, timeouts and network
 errors are retried with backoff. A 401 or 400 fails immediately, and so does a 200 whose body
 isn't what we expect, since retrying won't fix either.
+
+**No DB connection held during model calls.** A turn reads the history, ends that transaction,
+calls the model, then writes the question and answer in a new one. Holding a pooled connection
+through a multi-second LLM call would cap concurrent requests at the pool size. Nothing is
+written if the model call fails.
 
 **Context budget, in priority order.** System prompt and question always go in. Retrieved chunks
 come next, capped at half the budget. Then the summary, then recent messages newest-first. Token
