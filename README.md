@@ -90,6 +90,8 @@ user's message is not saved, so the client can simply resend it. If the endpoint
 (bad key, unknown model) or answers with a body that doesn't parse, it's also a `502`, but the
 detail says to check the server configuration. The cause is logged either way.
 
+Timestamps are UTC, returned as ISO 8601 with a `Z` suffix.
+
 ## Design notes
 
 **One adapter for hosted and local models.** OpenAI, Azure-style gateways, vLLM and llama.cpp all
@@ -126,8 +128,9 @@ offline keyword embedder live on different scales, so each embedder carries its 
 
 **Offline demo mode.** `RAG_LLM_BACKEND=auto` (the default) uses the configured model if there
 is a key or a custom URL, and otherwise falls back to an extractive backend (`demo.py`) that
-quotes the best-matching sentences. It exists so anyone can run the project in one command; it
-is not meant as a model replacement.
+quotes the best-matching sentences. Its "summary" is the list of earlier questions, dropping the
+oldest once it gets long. It exists so anyone can run the project in one command; it is not meant
+as a model replacement.
 
 **Index metadata.** The index records which embedder built it, and the service refuses to start
 with a different one instead of silently returning garbage.
@@ -136,6 +139,8 @@ with a different one instead of silently returning garbage.
 
 - Summarization runs inside the request. Under load it should move to a background worker.
 - No auth or per-user conversation ownership; it assumes a gateway in front.
+- Two requests on the same conversation at once aren't serialized (the UI sends one at a time).
+  A per-conversation lock or a version column on the summary would fix that.
 - `create_all` instead of Alembic migrations.
 - Re-ingest rebuilds the whole index. Fine for hundreds of docs, not for large corpora (would
   move to pgvector or incremental upserts).
