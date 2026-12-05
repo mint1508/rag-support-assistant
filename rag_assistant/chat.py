@@ -6,7 +6,7 @@ from .config import Settings
 from .context import build_messages
 from .db import Conversation, Message
 from .index import Chunk, Retriever
-from .llm import LLM, LLMError
+from .llm import LLM
 
 log = logging.getLogger(__name__)
 
@@ -43,9 +43,10 @@ class ChatService:
 
         try:
             self._maybe_summarize(db, conversation)
-        except LLMError:
-            # The summary is an optimization; the answer is already saved. Try again next turn.
-            log.warning("summarization failed for conversation %s", conversation.id)
+        except Exception:
+            # The answer is already saved; failing now would make the client resend it.
+            # The summary is an optimization, so log it and try again next turn.
+            log.exception("summarization failed for conversation %s", conversation.id)
         return assistant
 
     def _retrieve(self, question: str, recent: list[Message]) -> list[Chunk]:

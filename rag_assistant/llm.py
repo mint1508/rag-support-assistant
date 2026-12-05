@@ -1,16 +1,8 @@
-import logging
-import time
 from typing import Protocol
 
 import httpx
 
-log = logging.getLogger(__name__)
-
-RETRYABLE_STATUS = {408, 409, 429, 500, 502, 503, 504}
-
-
-class LLMError(Exception):
-    pass
+from .upstream import post_json
 
 
 class LLM(Protocol):
@@ -20,8 +12,7 @@ class LLM(Protocol):
 class OpenAICompatibleLLM:
     """Talks to /chat/completions on OpenAI, Azure-style proxies, vLLM, or llama.cpp's server.
 
-    Retries rate limits, 5xx and network errors with exponential backoff.
-    Other 4xx (bad key, bad request) fail fast - retrying them only hides the problem.
+    Failures raise UpstreamError; see `upstream.post_json` for what gets retried.
     """
 
     def __init__(self, base_url: str, api_key: str, model: str, timeout_s: float = 60.0,
@@ -38,22 +29,9 @@ class OpenAICompatibleLLM:
         payload: dict = {"model": self._model, "messages": messages, "temperature": 0.2}
         if max_tokens:
             payload["max_tokens"] = max_tokens
+        return post_json(self._client, "/chat/completions", payload, _answer_text,
+                         self._max_retries, self._backoff_s)
 
-        for attempt in range(self._max_retries + 1):
-            try:
-                resp = self._client.post("/chat/completions", json=payload)
-            except httpx.TransportError as e:
-                error: str = f"transport error: {e}"
-            else:
-                if resp.status_code == 200:
-                    return resp.json()["choices"][0]["message"]["content"] or ""
-                if resp.status_code not in RETRYABLE_STATUS:
-                    raise LLMError(f"LLM returned {resp.status_code}: {resp.text[:300]}")
-                error = f"status {resp.status_code}"
 
-            if attempt < self._max_retries:
-                delay = self._backoff_s * 2**attempt
-                log.warning("LLM call failed (%s), retry %d in %.1fs", error, attempt + 1, delay)
-                time.sleep(delay)
-
-        raise LLMError(f"LLM call failed after {self._max_retries + 1} attempts: {error}")
+def _answer_text(body: dict) -> str:
+    return body["choices"][0]["message"]["content"] or ""

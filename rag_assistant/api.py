@@ -13,7 +13,8 @@ from .db import Conversation, make_session_factory
 from .demo import ExtractiveLLM
 from .embeddings import build_embedder
 from .index import Retriever
-from .llm import LLM, LLMError, OpenAICompatibleLLM
+from .llm import LLM, OpenAICompatibleLLM
+from .upstream import UpstreamError
 
 log = logging.getLogger(__name__)
 
@@ -105,7 +106,11 @@ def create_app(settings: Settings | None = None, llm: LLM | None = None,
             db: Session = Depends(get_db)):
         try:
             return chat.reply(db, conversation, body.content)
-        except LLMError as e:
-            raise HTTPException(502, "the language model is unavailable, try again") from e
+        except UpstreamError as e:
+            log.error("model call failed for conversation %s: %s", conversation.id, e)
+            if e.retryable:
+                raise HTTPException(502, "the model service is unavailable, try again") from e
+            raise HTTPException(502, "the model service rejected the request; check the "
+                                     "server's API key and model settings") from e
 
     return app

@@ -7,23 +7,22 @@ from rag_assistant.api import create_app
 from rag_assistant.config import Settings
 from rag_assistant.embeddings import HashEmbedder
 from rag_assistant.index import Retriever, build_index
-from rag_assistant.llm import LLMError
 
 SAMPLE_DOCS = Path(__file__).parent.parent / "sample_docs"
 
 
 class FakeLLM:
-    """Records every call. Answers with a fixed string unless told to fail."""
+    """Records every call. Answers with a fixed string, or raises `error` if it's set."""
 
     def __init__(self, answer: str = "fake answer"):
         self.answer = answer
         self.calls: list[list[dict]] = []
-        self.fail = False
+        self.error: Exception | None = None
 
     def complete(self, messages, max_tokens=None):
         self.calls.append(messages)
-        if self.fail:
-            raise LLMError("boom")
+        if self.error:
+            raise self.error
         return self.answer
 
 

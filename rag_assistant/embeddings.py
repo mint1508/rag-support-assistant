@@ -6,6 +6,7 @@ import httpx
 import numpy as np
 
 from .config import Settings
+from .upstream import post_json
 
 
 class Embedder(Protocol):
@@ -24,24 +25,32 @@ def _normalize(vectors: np.ndarray) -> np.ndarray:
 
 
 class OpenAIEmbedder:
+    """Any OpenAI-compatible /embeddings endpoint, with the same retries as the chat client."""
+
     def __init__(self, base_url: str, api_key: str, model: str, batch_size: int = 64,
+                 timeout_s: float = 60.0, max_retries: int = 3, backoff_s: float = 1.0,
                  client: httpx.Client | None = None):
         self.name = f"openai:{model}"
         self.default_min_score = 0.25
         self._model = model
         self._batch_size = batch_size
+        self._max_retries = max_retries
+        self._backoff_s = backoff_s
         headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
-        self._client = client or httpx.Client(base_url=base_url, headers=headers, timeout=60)
+        self._client = client or httpx.Client(base_url=base_url, headers=headers,
+                                              timeout=timeout_s)
 
     def embed(self, texts: list[str]) -> np.ndarray:
         out: list[list[float]] = []
         for i in range(0, len(texts), self._batch_size):
-            batch = texts[i : i + self._batch_size]
-            resp = self._client.post("/embeddings", json={"model": self._model, "input": batch})
-            resp.raise_for_status()
-            data = sorted(resp.json()["data"], key=lambda d: d["index"])
-            out.extend(d["embedding"] for d in data)
+            payload = {"model": self._model, "input": texts[i : i + self._batch_size]}
+            out.extend(post_json(self._client, "/embeddings", payload, _vectors,
+                                 self._max_retries, self._backoff_s))
         return _normalize(np.array(out, dtype=np.float32))
+
+
+def _vectors(body: dict) -> list[list[float]]:
+    return [d["embedding"] for d in sorted(body["data"], key=lambda d: d["index"])]
 
 
 STOPWORDS = frozenset(

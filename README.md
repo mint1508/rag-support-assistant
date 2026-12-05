@@ -65,9 +65,9 @@ curl -s localhost:8000/conversations/$CID/messages \
 
 Docker: `docker build -t rag-assistant . && docker run --env-file .env -p 8000:8000 rag-assistant`
 
-Without any API key at all, set `RAG_EMBEDDING_BACKEND=hash` and run a local model through
-`llama-server`. I mostly tried Phi-4-mini (Q4_K_M) this way. It works but citations are less
-reliable than with hosted models.
+Without any API key at all, run a local model through `llama-server` (the llama.cpp block in
+`.env.example`); embeddings then fall back to the offline keyword embedder. I mostly tried
+Phi-4-mini (Q4_K_M) this way. It works but citations are less reliable than with hosted models.
 
 Tests run fully offline: `uv run pytest`
 
@@ -79,14 +79,18 @@ Tests run fully offline: `uv run pytest`
 | GET | `/conversations/{id}` | messages, sources and current summary |
 | POST | `/conversations/{id}/messages` | `{"content": "..."}` → assistant reply with sources |
 
-If the model is unreachable after retries the API returns `502` and the user's message is not
-saved, so the client can simply resend it.
+If the model or embeddings endpoint is unreachable after retries the API returns `502` and the
+user's message is not saved, so the client can simply resend it. If the endpoint rejects the call
+(bad key, unknown model) or answers with a body that doesn't parse, it's also a `502`, but the
+detail says to check the server configuration. The cause is logged either way.
 
 ## Design notes
 
 **One adapter for hosted and local models.** OpenAI, Azure-style gateways, vLLM and llama.cpp all
-speak `/chat/completions`, so there's a single client and switching is configuration. Retries
-only cover 429/5xx and network errors. A 401 or 400 fails immediately.
+speak `/chat/completions`, so there's a single client and switching is configuration. The chat
+and embeddings clients share one retry policy (`upstream.py`): 429/5xx, timeouts and network
+errors are retried with backoff. A 401 or 400 fails immediately, and so does a 200 whose body
+isn't what we expect, since retrying won't fix either.
 
 **Context budget, in priority order.** System prompt and question always go in. Retrieved chunks
 come next, capped at half the budget. Then the summary, then recent messages newest-first. Token
@@ -95,7 +99,9 @@ headroom below the real context window.
 
 **Summarization instead of truncation.** Once a conversation has more than
 `RAG_SUMMARIZE_AFTER_MESSAGES` unsummarized messages, everything except the last few is folded
-into the summary. If summarization fails the answer is still returned; it retries next turn.
+into the summary. That happens after the answer is saved, so a failure there is logged and
+swallowed: an error response would make the client resend a question that was already answered.
+It retries next turn.
 
 **Follow-up questions.** "And for contractors?" retrieves nothing useful on its own, so there's
 a second search with the previous user question attached, and the two result sets are merged by

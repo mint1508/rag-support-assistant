@@ -1,10 +1,12 @@
 import argparse
 import logging
+import sys
 from pathlib import Path
 
 from .config import Settings
 from .embeddings import build_embedder
 from .index import build_index
+from .upstream import UpstreamError
 
 
 def main() -> None:
@@ -19,8 +21,11 @@ def main() -> None:
 
     if args.command == "ingest":
         embedder = build_embedder(settings)
-        count = build_index(args.source, settings.index_dir, embedder,
-                            settings.chunk_size, settings.chunk_overlap)
+        try:
+            count = build_index(args.source, settings.index_dir, embedder,
+                                settings.chunk_size, settings.chunk_overlap)
+        except (UpstreamError, ValueError) as e:
+            sys.exit(f"ingest failed: {e}")
         logging.info("indexed %d chunks from %s into %s", count, args.source, settings.index_dir)
 
 

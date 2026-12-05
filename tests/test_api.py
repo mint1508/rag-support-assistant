@@ -1,3 +1,7 @@
+from rag_assistant.chat import SUMMARY_PROMPT
+from rag_assistant.upstream import UpstreamError
+
+
 def _new_conversation(client) -> str:
     resp = client.post("/conversations")
     assert resp.status_code == 201
@@ -29,11 +33,54 @@ def test_history_is_persisted_and_sent_back(client, llm):
 
 def test_llm_failure_returns_502_and_saves_nothing(client, llm):
     cid = _new_conversation(client)
-    llm.fail = True
+    llm.error = UpstreamError("failed after 4 attempts")
+    resp = client.post(f"/conversations/{cid}/messages", json={"content": "hello"})
+
+    assert resp.status_code == 502
+    assert "try again" in resp.json()["detail"]
+    assert client.get(f"/conversations/{cid}").json()["messages"] == []
+
+
+def test_rejected_model_call_points_at_config_and_logs_cause(client, llm, caplog):
+    cid = _new_conversation(client)
+    llm.error = UpstreamError("/chat/completions returned 401: bad key", retryable=False)
+    resp = client.post(f"/conversations/{cid}/messages", json={"content": "hello"})
+
+    assert resp.status_code == 502
+    assert "API key" in resp.json()["detail"]
+    assert "returned 401: bad key" in caplog.text
+
+
+def test_embedding_failure_returns_502_and_saves_nothing(client, retriever, monkeypatch):
+    def embeddings_down(*args, **kwargs):
+        raise UpstreamError("/embeddings failed after 4 attempts: status 429")
+
+    monkeypatch.setattr(retriever, "search", embeddings_down)
+    cid = _new_conversation(client)
     resp = client.post(f"/conversations/{cid}/messages", json={"content": "hello"})
 
     assert resp.status_code == 502
     assert client.get(f"/conversations/{cid}").json()["messages"] == []
+
+
+def test_summarization_failure_still_returns_the_answer(client, llm, monkeypatch, caplog):
+    answer = llm.complete
+
+    def complete(messages, max_tokens=None):
+        if messages[0]["content"] == SUMMARY_PROMPT:
+            raise KeyError("choices")
+        return answer(messages, max_tokens)
+
+    monkeypatch.setattr(llm, "complete", complete)
+    cid = _new_conversation(client)
+    for i in range(3):  # the third turn triggers summarization
+        resp = client.post(f"/conversations/{cid}/messages", json={"content": f"q{i}"})
+        assert resp.status_code == 200
+
+    convo = client.get(f"/conversations/{cid}").json()
+    assert len(convo["messages"]) == 6
+    assert convo["summary"] == ""
+    assert "summarization failed" in caplog.text
 
 
 def test_old_messages_get_summarized(client, llm):
